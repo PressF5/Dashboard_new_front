@@ -40,15 +40,10 @@ import {
 } from "@/lib/queries/spo-queries";
 import type { SpoOrganizationOption } from "@/types/spo";
 
-type Option = { id: number; name: string; msuId?: number };
-
-type Stats = {
-  date: string;
-  scope: string;
-  title?: string;
-  metrics: Metric[];
-  message?: string;
-};
+import {
+  SnilsOverview,
+  isSnilsMetricVisualized,
+} from "@/components/dashboard/snils-overview";
 
 function showValue(m: Metric) {
   if (!m.hasData || m.value === null || m.value === undefined || m.value === "")
@@ -892,48 +887,60 @@ export default function DashboardPage() {
                     )}
                   </button>
                   {opened.includes(c.key) && (
-                    <div className="metric-grid">
-                      {c.metrics.map((m, index) => {
-                        return (
-                          <motion.article
-                            className="metric-card"
-                            key={m.key}
-                            initial={{ opacity: 0, y: 12 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{
-                              duration: 0.35,
-                              delay: index * 0.035,
-                            }}
-                            whileHover={{ y: -3 }}
-                          >
-                            <div className="metric-top">
-                              <span>{m.label}</span>
-                              {m.percentage && (
-                                <span className="metric-tag">%</span>
-                              )}
-                            </div>
+                    <>
+                      {c.key === "snils" && (
+                        <SnilsOverview metrics={c.metrics} />
+                      )}
 
-                            <div className="metric-card-content">
-                              {m.percentage &&
-                              typeof m.value === "number" &&
-                              m.hasData ? (
-                                <PercentageRing value={m.value} />
-                              ) : (
-                                <strong
-                                  className={
-                                    m.hasData
-                                      ? "metric-value"
-                                      : "metric-value no-data"
-                                  }
-                                >
-                                  {showValue(m)}
-                                </strong>
-                              )}
-                            </div>
-                          </motion.article>
-                        );
-                      })}
-                    </div>
+                      <div className="metric-grid">
+                        {c.metrics
+                          .filter(
+                            (metric) =>
+                              c.key !== "snils" ||
+                              !isSnilsMetricVisualized(metric),
+                          )
+                          .map((m, index) => {
+                            return (
+                              <motion.article
+                                className="metric-card"
+                                key={m.key}
+                                initial={{ opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                  duration: 0.35,
+                                  delay: index * 0.035,
+                                }}
+                                whileHover={{ y: -3 }}
+                              >
+                                <div className="metric-top">
+                                  <span>{m.label}</span>
+                                  {m.percentage && (
+                                    <span className="metric-tag">%</span>
+                                  )}
+                                </div>
+
+                                <div className="metric-card-content">
+                                  {m.percentage &&
+                                  typeof m.value === "number" &&
+                                  m.hasData ? (
+                                    <PercentageRing value={m.value} />
+                                  ) : (
+                                    <strong
+                                      className={
+                                        m.hasData
+                                          ? "metric-value"
+                                          : "metric-value no-data"
+                                      }
+                                    >
+                                      {showValue(m)}
+                                    </strong>
+                                  )}
+                                </div>
+                              </motion.article>
+                            );
+                          })}
+                      </div>
+                    </>
                   )}
                 </section>
               ))}
