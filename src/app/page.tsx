@@ -2,6 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import Image from "next/image";
+
+import { motion } from "motion/react";
+
 import {
   useDashboardDates,
   useMsuOptions,
@@ -29,6 +33,12 @@ import {
   School,
   Users,
 } from "lucide-react";
+
+import {
+  useSpoOrganizations,
+  useSpoStatistics,
+} from "@/lib/queries/spo-queries";
+import type { SpoOrganizationOption } from "@/types/spo";
 
 type Option = { id: number; name: string; msuId?: number };
 
@@ -61,30 +71,46 @@ function PercentageRing({ value }: { value: number }) {
   const ringColor = color(value);
 
   return (
-    <div className="percentage-ring-wrap">
-      <div
-        className="percentage-ring"
-        style={{
-          background: `conic-gradient(
-            ${ringColor} ${percent}%,
-            var(--progress-track) ${percent}% 100%
-            )`,
-        }}
+    <div className="percentage-ring">
+      <svg
+        className="percentage-ring-svg"
+        viewBox="0 0 120 120"
+        aria-label={`Выполнение: ${value}%`}
+        role="img"
       >
-        <div className="percentage-ring-inner">
-          <strong>
-            {value.toLocaleString("ru-RU", {
-              maximumFractionDigits: 1,
-            })}
-            %
-          </strong>
-        </div>
+        <circle className="percentage-ring-track" cx="60" cy="60" r="48" />
+
+        <motion.circle
+          className="percentage-ring-progress"
+          cx="60"
+          cy="60"
+          r="48"
+          stroke={ringColor}
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: percent / 100 }}
+          transition={{
+            duration: 1.2,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+        />
+      </svg>
+
+      <div className="percentage-ring-center">
+        <strong>
+          {value.toLocaleString("ru-RU", {
+            maximumFractionDigits: 1,
+          })}
+          %
+        </strong>
+        <span>выполнено</span>
       </div>
     </div>
   );
 }
 export default function DashboardPage() {
-  const [tab, setTab] = useState<"school" | "publications">("school");
+  const [tab, setTab] = useState<"school" | "spo" | "publications">("school");
+
+  const [spoOrganizationId, setSpoOrganizationId] = useState("");
 
   const [date, setDate] = useState("");
   const [msuId, setMsuId] = useState("");
@@ -123,6 +149,26 @@ export default function DashboardPage() {
     isError: publicationDatesError,
   } = usePublicationDates();
 
+  const {
+    data: spoOrganizations = [],
+    isPending: spoOrganizationsLoading,
+    isError: spoOrganizationsError,
+  } = useSpoOrganizations(date);
+
+  const {
+    data: spoStats = null,
+    isPending: spoStatsLoading,
+    isError: spoStatsError,
+    error: spoStatsErrorData,
+  } = useSpoStatistics(
+    tab === "spo" && date
+      ? {
+          date,
+          organizationId: spoOrganizationId ? Number(spoOrganizationId) : null,
+        }
+      : null,
+  );
+
   // Инициализация выбранных дат после получения справочников.
   const dates = useMemo(() => datesData.map((item) => item.date), [datesData]);
 
@@ -146,6 +192,22 @@ export default function DashboardPage() {
     }
   }, [publicationDates, publicationDate]);
 
+  useEffect(() => {
+    if (spoOrganizations.length === 0) {
+      setSpoOrganizationId("");
+      return;
+    }
+
+    const selectedExists = spoOrganizations.some(
+      (item) => String(item.id) === spoOrganizationId,
+    );
+
+    if (!selectedExists) {
+      const total = spoOrganizations.find((item) => item.total);
+      setSpoOrganizationId(total ? String(total.id) : "");
+    }
+  }, [spoOrganizations, spoOrganizationId]);
+
   // Основная статистика.
   const {
     data: stats = null,
@@ -153,10 +215,10 @@ export default function DashboardPage() {
     isError: statsError,
     error: statsErrorData,
   } = useDashboardStatistics(
-    date && msuId
+    date
       ? {
           date,
-          msuId: Number(msuId),
+          msuId: msuId ? Number(msuId) : null,
           organizationId: orgId ? Number(orgId) : null,
         }
       : null,
@@ -180,48 +242,112 @@ export default function DashboardPage() {
 
   const loading =
     datesLoading ||
-    msuLoading ||
-    (!!msuId && orgsLoading) ||
-    (!!date && !!msuId && statsLoading);
+    (tab === "school" &&
+      (msuLoading || (!!msuId && orgsLoading) || (!!date && statsLoading))) ||
+    (tab === "spo" && !!date && (spoOrganizationsLoading || spoStatsLoading));
 
   const error =
-    datesError || msuError
+    tab === "school" && (datesError || msuError)
       ? "Не удалось загрузить справочники. Проверьте, что backend запущен."
-      : statsError
+      : tab === "school" && statsError
         ? statsErrorData instanceof Error
           ? statsErrorData.message
           : "Не удалось загрузить показатели."
         : "";
 
   const categories = useMemo(() => {
-    const map = new Map<string, { label: string; metrics: Metric[] }>();
+    const groups = new Map<string, { label: string; metrics: Metric[] }>();
 
-    (stats?.metrics || []).forEach((m) => {
-      if (!map.has(m.categoryKey)) {
-        map.set(m.categoryKey, {
-          label: m.categoryLabel,
+    const getGroup = (metric: Metric) => {
+      const source =
+        `${metric.categoryKey} ${metric.categoryLabel}`.toLowerCase();
+
+      if (source.includes("снилс")) {
+        return { key: "snils", label: "СНИЛС" };
+      }
+
+      if (source.includes("журнал")) {
+        return { key: "journal", label: "Заполнение журнала" };
+      }
+
+      if (source.includes("питан")) {
+        return { key: "food", label: "Питание" };
+      }
+
+      return {
+        key: metric.categoryKey,
+        label: metric.categoryLabel,
+      };
+    };
+
+    (stats?.metrics ?? []).forEach((metric) => {
+      const group = getGroup(metric);
+
+      if (!groups.has(group.key)) {
+        groups.set(group.key, {
+          label: group.label,
           metrics: [],
         });
       }
 
-      map.get(m.categoryKey)!.metrics.push(m);
+      groups.get(group.key)!.metrics.push(metric);
     });
 
-    return Array.from(map.entries()).map(([key, value]) => ({
+    const order = ["snils", "journal", "food"];
+
+    return Array.from(groups.entries())
+      .map(([key, value]) => ({ key, ...value }))
+      .sort((a, b) => {
+        const aIndex = order.indexOf(a.key);
+        const bIndex = order.indexOf(b.key);
+
+        if (aIndex === -1 && bIndex === -1) {
+          return a.label.localeCompare(b.label, "ru");
+        }
+
+        if (aIndex === -1) return 1;
+        if (bIndex === -1) return -1;
+
+        return aIndex - bIndex;
+      });
+  }, [stats]);
+
+  const spoCategories = useMemo(() => {
+    const groups = new Map<string, { label: string; metrics: Metric[] }>();
+
+    (spoStats?.metrics ?? []).forEach((metric) => {
+      if (!groups.has(metric.categoryKey)) {
+        groups.set(metric.categoryKey, {
+          label: metric.categoryLabel,
+          metrics: [],
+        });
+      }
+
+      groups.get(metric.categoryKey)!.metrics.push(metric);
+    });
+
+    return Array.from(groups.entries()).map(([key, value]) => ({
       key,
       ...value,
     }));
-  }, [stats]);
+  }, [spoStats]);
 
   return (
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">
-            <GraduationCap size={24} />
+            <Image
+              src="/logo.png"
+              alt="Логотип НавигаТОР"
+              width={75}
+              height={75}
+              priority
+              className="shrink-0 object-contain"
+            />
           </div>
           <div>
-            <strong>Моя школа</strong>
+            <strong>НавигаТОР «Моя школа»</strong>
             <span>Мониторинг показателей</span>
           </div>
         </div>
@@ -231,7 +357,15 @@ export default function DashboardPage() {
           onClick={() => setTab("school")}
         >
           <BarChart3 size={18} />
-          <span>ТОР Моя школа</span>
+          <span>НавигаТОР «Моя школа»</span>
+        </button>
+        <button
+          className={"nav-item " + (tab === "spo" ? "active" : "")}
+          style={{ marginTop: 8 }}
+          onClick={() => setTab("spo")}
+        >
+          <GraduationCap size={18} />
+          <span>СПО</span>
         </button>
         <button
           className={"nav-item " + (tab === "publications" ? "active" : "")}
@@ -261,11 +395,20 @@ export default function DashboardPage() {
             <p className="eyebrow">
               АНАЛИТИКА · ЦИФРОВАЯ ОБРАЗОВАТЕЛЬНАЯ СРЕДА
             </p>
-            <h1>ТОР «Моя школа»</h1>
+            <h1>
+              {tab === "school"
+                ? "ТОР «Моя школа»"
+                : tab === "spo"
+                  ? "СПО"
+                  : "Публикации"}
+            </h1>
+
             <p className="subtitle">
               {tab === "school"
                 ? "Показатели образовательных организаций в разрезе МСУ"
-                : "Показатели публикационной активности образовательных организаций"}
+                : tab === "spo"
+                  ? "Показатели профессиональных образовательных организаций"
+                  : "Показатели публикационной активности образовательных организаций"}
             </p>
           </div>
           <div className="heading-actions">
@@ -274,9 +417,9 @@ export default function DashboardPage() {
               <div>
                 <small>Последняя загрузка</small>
                 <strong>
-                  {(tab === "school" ? date : publicationDate)
+                  {(tab === "publications" ? publicationDate : date)
                     ? new Date(
-                        (tab === "school" ? date : publicationDate) +
+                        (tab === "publications" ? publicationDate : date) +
                           "T12:00:00",
                       ).toLocaleDateString("ru-RU")
                     : "Нет данных"}
@@ -290,30 +433,30 @@ export default function DashboardPage() {
         <section className="filters">
           <StatisticsDatePicker
             label="Дата статистики"
-            selectedDate={tab === "school" ? date : publicationDate}
-            availableDates={tab === "school" ? dates : publicationDates}
-            onChange={tab === "school" ? setDate : setPublicationDate}
+            selectedDate={tab === "publications" ? publicationDate : date}
+            availableDates={tab === "publications" ? publicationDates : dates}
+            onChange={tab === "publications" ? setPublicationDate : setDate}
           />
-
-          <label>
-            <span>Муниципальное образование (МСУ)</span>
-            <select
-              value={tab === "school" ? msuId : publicationMsuId}
-              onChange={(e) =>
-                tab === "school"
-                  ? (setMsuId(e.target.value), setOrgId(""))
-                  : setPublicationMsuId(e.target.value)
-              }
-            >
-              <option value="">Все МСУ</option>
-              {msu.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
+          {tab !== "spo" && (
+            <label>
+              <span>Муниципальное образование (МСУ)</span>
+              <select
+                value={tab === "school" ? msuId : publicationMsuId}
+                onChange={(e) =>
+                  tab === "school"
+                    ? (setMsuId(e.target.value), setOrgId(""))
+                    : setPublicationMsuId(e.target.value)
+                }
+              >
+                <option value="">Все МСУ</option>
+                {msu.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {tab === "school" && (
             <label>
               <span>Образовательная организация (ОО)</span>
@@ -331,10 +474,41 @@ export default function DashboardPage() {
               </select>
             </label>
           )}
+          {tab === "spo" && (
+            <label>
+              <span>Профессиональная образовательная организация</span>
+              <select
+                value={spoOrganizationId}
+                onChange={(e) => setSpoOrganizationId(e.target.value)}
+                disabled={
+                  spoOrganizationsLoading || spoOrganizations.length === 0
+                }
+              >
+                {spoOrganizations.map((organization: SpoOrganizationOption) => (
+                  <option key={organization.id} value={organization.id}>
+                    {organization.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </section>
         {tab === "school" && orgsError && (
           <div className="notice">
             Не удалось загрузить список образовательных организаций.
+          </div>
+        )}
+        {tab === "spo" && spoOrganizationsError && (
+          <div className="notice">
+            Не удалось загрузить список организаций СПО.
+          </div>
+        )}
+
+        {tab === "spo" && spoStatsError && (
+          <div className="notice">
+            {spoStatsErrorData instanceof Error
+              ? spoStatsErrorData.message
+              : "Не удалось загрузить статистику СПО."}
           </div>
         )}
         {tab === "publications" && (
@@ -490,27 +664,156 @@ export default function DashboardPage() {
             )}
           </>
         )}
+
+        {tab === "spo" && !loading && !spoOrganizationsError && (
+          <>
+            {spoOrganizations.length === 0 ? (
+              <div className="empty-state">
+                <GraduationCap size={34} />
+                <h2>Нет загруженной статистики СПО</h2>
+                <p>
+                  Статистика СПО появится после загрузки основного Excel-файла.
+                </p>
+              </div>
+            ) : spoStats && spoStats.metrics.length > 0 ? (
+              <>
+                <section className="summary-row">
+                  <div className="summary-card">
+                    <div className="summary-icon blue">
+                      <Building2 size={19} />
+                    </div>
+                    <span>Выбранный уровень</span>
+                    <strong>
+                      {spoStats.total ? "ДНР" : "Организация СПО"}
+                    </strong>
+                    <small>{spoStats.title}</small>
+                  </div>
+
+                  <div className="summary-card">
+                    <div className="summary-icon violet">
+                      <BookOpenCheck size={19} />
+                    </div>
+                    <span>Показателей в отчёте</span>
+                    <strong>{spoStats.metrics.length}</strong>
+                    <small>По данным Excel</small>
+                  </div>
+
+                  <div className="summary-card">
+                    <div className="summary-icon green">
+                      <Users size={19} />
+                    </div>
+                    <span>Заполнено значений</span>
+                    <strong>
+                      {
+                        spoStats.metrics.filter((metric) => metric.hasData)
+                          .length
+                      }
+                    </strong>
+                    <small>Из {spoStats.metrics.length} показателей</small>
+                  </div>
+                </section>
+
+                <section className="metrics-section">
+                  <div className="section-title">
+                    <div>
+                      <h2>Показатели СПО</h2>
+                      <p>Откройте направление, чтобы посмотреть подробности</p>
+                    </div>
+                  </div>
+
+                  {spoCategories.map((category, index) => (
+                    <section className="category" key={category.key}>
+                      <button
+                        className="category-toggle"
+                        onClick={() =>
+                          setOpened((old) =>
+                            old.includes(`spo-${category.key}`)
+                              ? old.filter(
+                                  (key) => key !== `spo-${category.key}`,
+                                )
+                              : [...old, `spo-${category.key}`],
+                          )
+                        }
+                      >
+                        <span className="category-number">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+
+                        <span className="category-name">
+                          <strong>{category.label}</strong>
+                          <small>{category.metrics.length} показателей</small>
+                        </span>
+
+                        <span className="category-count">
+                          {
+                            category.metrics.filter((metric) => metric.hasData)
+                              .length
+                          }
+                          /{category.metrics.length}
+                        </span>
+
+                        {opened.includes(`spo-${category.key}`) ? (
+                          <ChevronDown size={19} />
+                        ) : (
+                          <ChevronRight size={19} />
+                        )}
+                      </button>
+
+                      {opened.includes(`spo-${category.key}`) && (
+                        <div className="metric-grid">
+                          {category.metrics.map((metric) => (
+                            <article className="metric-card" key={metric.key}>
+                              <div className="metric-top">
+                                <span>{metric.label}</span>
+                                {metric.percentage && (
+                                  <span className="metric-tag">%</span>
+                                )}
+                              </div>
+
+                              <strong
+                                className={
+                                  metric.hasData
+                                    ? "metric-value"
+                                    : "metric-value no-data"
+                                }
+                              >
+                                {showValue(metric)}
+                              </strong>
+
+                              {metric.percentage &&
+                                typeof metric.value === "number" &&
+                                metric.hasData && (
+                                  <PercentageRing value={metric.value} />
+                                )}
+                            </article>
+                          ))}
+                        </div>
+                      )}
+                    </section>
+                  ))}
+                </section>
+              </>
+            ) : spoStats?.message ? (
+              <div className="notice">{spoStats.message}</div>
+            ) : (
+              <div className="empty-state">
+                Нет показателей для выбранной организации СПО.
+              </div>
+            )}
+          </>
+        )}
+
         {loading && <div className="empty-state">Загрузка данных…</div>}
         {tab === "school" && !loading && error && (
           <div className="notice">{error}</div>
         )}
-        {tab === "school" && !loading && !msu.length && (
+        {tab === "school" && !loading && dates.length === 0 && (
           <div className="empty-state">
             <School size={34} />
             <h2>Пока нет загруженных данных</h2>
             <p>
               После загрузки Excel в административной панели здесь появятся
               доступные даты и МСУ.
-            </p>
-          </div>
-        )}
-        {tab === "school" && !loading && msu.length > 0 && !msuId && (
-          <div className="empty-state">
-            <Building2 size={34} />
-            <h2>Выберите МСУ</h2>
-            <p>
-              После выбора МСУ появится сводная статистика. Чтобы увидеть
-              отдельную школу, выберите её в списке ОО.
             </p>
           </div>
         )}
@@ -523,7 +826,15 @@ export default function DashboardPage() {
                 </div>
                 <span>Выбранный уровень</span>
                 <strong>
-                  {stats.scope === "organization" ? "Организация" : "МСУ"}
+                  <strong>
+                    {stats.scope === "organization"
+                      ? "Образовательная организация"
+                      : stats.scope === "msu"
+                        ? "Муниципальное образование"
+                        : stats.scope === "region"
+                          ? "ДНР"
+                          : "Нет данных"}
+                  </strong>
                 </strong>
                 <small>{stats.title}</small>
               </div>
@@ -582,32 +893,44 @@ export default function DashboardPage() {
                   </button>
                   {opened.includes(c.key) && (
                     <div className="metric-grid">
-                      {c.metrics.map((m) => {
-                        const pct =
-                          m.percentage && typeof m.value === "number"
-                            ? Math.max(0, Math.min(100, m.value))
-                            : null;
+                      {c.metrics.map((m, index) => {
                         return (
-                          <article className="metric-card" key={m.key}>
+                          <motion.article
+                            className="metric-card"
+                            key={m.key}
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{
+                              duration: 0.35,
+                              delay: index * 0.035,
+                            }}
+                            whileHover={{ y: -3 }}
+                          >
                             <div className="metric-top">
                               <span>{m.label}</span>
                               {m.percentage && (
                                 <span className="metric-tag">%</span>
                               )}
                             </div>
-                            <strong
-                              className={
-                                m.hasData
-                                  ? "metric-value"
-                                  : "metric-value no-data"
-                              }
-                            >
-                              {showValue(m)}
-                            </strong>
-                            {m.percentage &&
+
+                            <div className="metric-card-content">
+                              {m.percentage &&
                               typeof m.value === "number" &&
-                              m.hasData && <PercentageRing value={m.value} />}
-                          </article>
+                              m.hasData ? (
+                                <PercentageRing value={m.value} />
+                              ) : (
+                                <strong
+                                  className={
+                                    m.hasData
+                                      ? "metric-value"
+                                      : "metric-value no-data"
+                                  }
+                                >
+                                  {showValue(m)}
+                                </strong>
+                              )}
+                            </div>
+                          </motion.article>
                         );
                       })}
                     </div>
@@ -621,7 +944,8 @@ export default function DashboardPage() {
           <div className="notice">{stats.message}</div>
         )}
         <footer>
-          ТОР «Моя школа» · Данные соответствуют выбранной загрузке отчёта.
+          НавигаТОР «Моя школа» · Данные соответствуют выбранной загрузке
+          отчёта.
         </footer>
       </main>
     </div>

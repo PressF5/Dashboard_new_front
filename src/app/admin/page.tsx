@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import type { ComponentProps } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, FileSpreadsheet, LockKeyhole, LogIn } from "lucide-react";

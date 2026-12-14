@@ -22,6 +22,7 @@ type RecordRow = {
   message: string;
   schools_read: number;
   created_or_updated_msu: number;
+  spo_organizations_read?: number;
 };
 
 type ImportResponse = {
@@ -368,6 +369,7 @@ export default function ImportsPage() {
                 <th>Файл</th>
                 <th>МСУ</th>
                 <th>ОО</th>
+                <th>СПО</th>
                 <th>Статус</th>
               </tr>
             </thead>
@@ -386,6 +388,7 @@ export default function ImportsPage() {
                   <td>{record.original_filename || "—"}</td>
                   <td>{record.created_or_updated_msu}</td>
                   <td>{record.schools_read}</td>
+                  <td>{record.spo_organizations_read ?? 0}</td>
                   <td>
                     <span
                       className={
@@ -404,7 +407,7 @@ export default function ImportsPage() {
 
               {!records.length && (
                 <tr>
-                  <td colSpan={6} className="table-empty">
+                  <td colSpan={7} className="table-empty">
                     История загрузок пока пуста.
                   </td>
                 </tr>
