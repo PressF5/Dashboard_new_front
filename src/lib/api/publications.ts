@@ -1,6 +1,9 @@
 import { apiFetch } from "@/lib/api/client";
 
-import type { PublicationStatisticsResponse } from "@/types/publication";
+import type {
+  PublicationMsuOption,
+  PublicationStatisticsResponse,
+} from "@/types/publication";
 
 export type PublicationStatisticsParams = {
   date: string;
@@ -27,6 +30,16 @@ export function getPublicationStatistics(
 
   return apiFetch<PublicationStatisticsResponse>(
     `/api/publications/statistics?${searchParams.toString()}`,
+    { signal },
+  );
+}
+
+/**
+ * Получение справочника МСУ публикаций.
+ */
+export function getPublicationMsuOptions(signal?: AbortSignal) {
+  return apiFetch<PublicationMsuOption[]>(
+    "/api/publications/msu",
     { signal },
   );
 }

@@ -120,8 +120,8 @@ export function SnilsOverview({ metrics }: Props) {
                       nameKey="name"
                       cx="50%"
                       cy="50%"
-                      innerRadius={72}
-                      outerRadius={105}
+                      innerRadius="58%"
+                      outerRadius="82%"
                       paddingAngle={2}
                       stroke="none"
                     >

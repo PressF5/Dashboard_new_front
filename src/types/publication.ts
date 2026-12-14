@@ -20,3 +20,8 @@ export type PublicationStatisticsResponse = {
   metrics: PublicationRow[];
   message?: string;
 };
+
+export type PublicationMsuOption = {
+  id: number;
+  name: string;
+};

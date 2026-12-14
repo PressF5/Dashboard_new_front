@@ -14,7 +14,10 @@ import {
 } from "@/lib/queries/dictionary-queries";
 
 import { useDashboardStatistics } from "@/lib/queries/dashboard-queries";
-import { usePublicationStatistics } from "@/lib/queries/publication-queries";
+import {
+  usePublicationMsuOptions,
+  usePublicationStatistics,
+} from "@/lib/queries/publication-queries";
 
 import type { Metric } from "@/types/dashboard";
 import type { PublicationRow } from "@/types/publication";
@@ -145,6 +148,12 @@ export default function DashboardPage() {
   } = usePublicationDates();
 
   const {
+    data: publicationMsu = [],
+    isPending: publicationMsuLoading,
+    isError: publicationMsuError,
+  } = usePublicationMsuOptions();
+
+  const {
     data: spoOrganizations = [],
     isPending: spoOrganizationsLoading,
     isError: spoOrganizationsError,
@@ -186,6 +195,21 @@ export default function DashboardPage() {
       setPublicationDate(publicationDates[0]);
     }
   }, [publicationDates, publicationDate]);
+
+  useEffect(() => {
+    if (publicationMsu.length === 0) {
+      setPublicationMsuId("");
+      return;
+    }
+
+    const selectedExists = publicationMsu.some(
+      (item) => String(item.id) === publicationMsuId,
+    );
+
+    if (publicationMsuId && !selectedExists) {
+      setPublicationMsuId("");
+    }
+  }, [publicationMsu, publicationMsuId]);
 
   useEffect(() => {
     if (spoOrganizations.length === 0) {
@@ -334,7 +358,7 @@ export default function DashboardPage() {
           <div className="brand-mark">
             <Image
               src="/logo.png"
-              alt="Логотип НавигаТОР"
+              alt="Логотип"
               width={75}
               height={75}
               priority
@@ -342,7 +366,7 @@ export default function DashboardPage() {
             />
           </div>
           <div>
-            <strong>НавигаТОР «Моя школа»</strong>
+            <strong>Статистика</strong>
             <span>Мониторинг показателей</span>
           </div>
         </div>
@@ -392,7 +416,7 @@ export default function DashboardPage() {
             </p>
             <h1>
               {tab === "school"
-                ? "ТОР «Моя школа»"
+                ? "НавигаТОР «Моя школа»"
                 : tab === "spo"
                   ? "СПО"
                   : "Публикации"}
@@ -444,7 +468,7 @@ export default function DashboardPage() {
                 }
               >
                 <option value="">Все МСУ</option>
-                {msu.map((x) => (
+                {(tab === "school" ? msu : publicationMsu).map((x) => (
                   <option key={x.id} value={x.id}>
                     {x.name}
                   </option>
@@ -508,9 +532,13 @@ export default function DashboardPage() {
         )}
         {tab === "publications" && (
           <>
-            {publicationDatesLoading || publicationsLoading ? (
+            {publicationDatesLoading ||
+            publicationMsuLoading ||
+            publicationsLoading ? (
               <div className="empty-state">Загрузка статистики публикаций…</div>
-            ) : publicationsError || publicationDatesError ? (
+            ) : publicationsError ||
+              publicationDatesError ||
+              publicationMsuError ? (
               <div className="notice">
                 Не удалось загрузить статистику публикаций.
               </div>
@@ -760,26 +788,29 @@ export default function DashboardPage() {
                             <article className="metric-card" key={metric.key}>
                               <div className="metric-top">
                                 <span>{metric.label}</span>
+
                                 {metric.percentage && (
                                   <span className="metric-tag">%</span>
                                 )}
                               </div>
 
-                              <strong
-                                className={
-                                  metric.hasData
-                                    ? "metric-value"
-                                    : "metric-value no-data"
-                                }
-                              >
-                                {showValue(metric)}
-                              </strong>
-
-                              {metric.percentage &&
+                              <div className="metric-card-content">
+                                {metric.percentage &&
                                 typeof metric.value === "number" &&
-                                metric.hasData && (
+                                metric.hasData ? (
                                   <PercentageRing value={metric.value} />
+                                ) : (
+                                  <strong
+                                    className={
+                                      metric.hasData
+                                        ? "metric-value"
+                                        : "metric-value no-data"
+                                    }
+                                  >
+                                    {showValue(metric)}
+                                  </strong>
                                 )}
+                              </div>
                             </article>
                           ))}
                         </div>

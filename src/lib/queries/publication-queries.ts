@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import {
+  getPublicationMsuOptions,
   getPublicationStatistics,
   type PublicationStatisticsParams,
 } from "@/lib/api/publications";
@@ -16,6 +17,7 @@ export const publicationKeys = {
       params.date,
       params.msuId ?? null,
     ] as const,
+  msuOptions: () => [...publicationKeys.all, "msu-options"] as const,
 };
 
 // Получение статистики публикаций.
@@ -36,5 +38,15 @@ export function usePublicationStatistics(
     },
 
     enabled: params !== null && params.date.length > 0,
+  });
+}
+
+/**
+ * Получение отдельного справочника МСУ публикаций.
+ */
+export function usePublicationMsuOptions() {
+  return useQuery({
+    queryKey: publicationKeys.msuOptions(),
+    queryFn: ({ signal }) => getPublicationMsuOptions(signal),
   });
 }
