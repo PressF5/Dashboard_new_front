@@ -34,6 +34,7 @@ import {
   ChevronDown,
   ChevronRight,
   GraduationCap,
+  Globe2,
   School,
   Users,
 } from "lucide-react";
