@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import Image from "next/image";
-import Link from "next/link";
 
 import { motion } from "motion/react";
 
@@ -448,7 +447,7 @@ export default function DashboardPage() {
                 <strong>
                   {(tab === "publications" ? publicationDate : tab === "tilda" ? tildaDate : date)
                     ? new Date(
-                        (tab === "publications" ? publicationDate : date) +
+                        (tab === "publications" ? publicationDate : tab === "tilda" ? tildaDate : date) +
                           "T12:00:00",
                       ).toLocaleDateString("ru-RU")
                     : "Нет данных"}
