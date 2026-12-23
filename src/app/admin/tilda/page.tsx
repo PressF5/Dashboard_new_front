@@ -35,6 +35,7 @@ export default function TildaAdminPage() {
 
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     if (!authorization || !file || !snapshotDate) return;
     setBusy(true); setMessage("");
     try {
@@ -43,6 +44,7 @@ export default function TildaAdminPage() {
         method:"POST", headers:{Authorization:authorization}, body,
       });
       setFile(null);
+      form.reset();
       setMessage(result.message + " Дата: " + result.snapshotDate + "; предметов: " + result.subjectCount + "; просмотров: " + result.totalViews + ".");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Не удалось загрузить файл."); }
     finally { setBusy(false); }
