@@ -67,7 +67,7 @@ export default function TildaAdminPage() {
       <header className="admin-heading">
         <div className="admin-heading-info">
           <div className="admin-icon"><FileSpreadsheet size={25}/></div>
-          <div><p className="eyebrow">УПРАВЛЕНИЕ ДАННЫМИ</p><h1>Загрузка статистики «УспешныйЕГЭ»</h1><p className="subtitle">Администратор: {user.username}. Отображаются только ваши загрузки.</p></div>
+          <div><p className="eyebrow">УПРАВЛЕНИЕ ДАННЫМИ</p><h1>Загрузка статистики «УспешныйЕГЭ»</h1><p className="subtitle">Администратор: {user.username}. Загруженные вами данные отделены от загрузок других администраторов.</p></div>
         </div>
       </header>
       <form className="upload-card" onSubmit={upload}>
