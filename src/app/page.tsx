@@ -627,62 +627,66 @@ export default function DashboardPage() {
                     );
                   })}
                 </section>
-                <section className="metrics-section">
-                  <div className="section-title">
-                    <div>
-                      <h2>Статистика по МСУ</h2>
-                      <p>Показатели из загруженного файла</p>
+                {!publicationMsuId && (
+                  <section className="metrics-section">
+                    <div className="section-title">
+                      <div>
+                        <h2>Статистика по МСУ</h2>
+                        <p>Показатели из загруженного файла</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="table-wrap">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>МСУ</th>
-                          <th>Соцсети и каналы ОО</th>
-                          <th>Сайты ОО</th>
-                          <th>Родительские чаты</th>
-                          <th>Видео</th>
-                          <th>Охват</th>
-                          <th>ОО, %</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {publicationRows.map((r) => (
-                          <tr key={r.msuId}>
-                            <td>{r.name}</td>
-                            <td>
-                              {r.socialPublications?.toLocaleString("ru-RU") ??
-                                "Нет данных"}
-                            </td>
-                            <td>
-                              {r.websitePublications?.toLocaleString("ru-RU") ??
-                                "Нет данных"}
-                            </td>
-                            <td>
-                              {r.parentChatPublications?.toLocaleString(
-                                "ru-RU",
-                              ) ?? "Нет данных"}
-                            </td>
-                            <td>
-                              {r.thematicVideos?.toLocaleString("ru-RU") ??
-                                "Нет данных"}
-                            </td>
-                            <td>
-                              {r.publicationReach?.toLocaleString("ru-RU") ??
-                                "Нет данных"}
-                            </td>
-                            <td>
-                              {r.organizationsPercent === null
-                                ? "Нет данных"
-                                : r.organizationsPercent + "%"}
-                            </td>
+                    <div className="table-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>МСУ</th>
+                            <th>Соцсети и каналы ОО</th>
+                            <th>Сайты ОО</th>
+                            <th>Родительские чаты</th>
+                            <th>Видео</th>
+                            <th>Охват</th>
+                            <th>ОО, %</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
+                        </thead>
+                        <tbody>
+                          {publicationRows.map((r) => (
+                            <tr key={r.msuId}>
+                              <td>{r.name}</td>
+                              <td>
+                                {r.socialPublications?.toLocaleString(
+                                  "ru-RU",
+                                ) ?? "Нет данных"}
+                              </td>
+                              <td>
+                                {r.websitePublications?.toLocaleString(
+                                  "ru-RU",
+                                ) ?? "Нет данных"}
+                              </td>
+                              <td>
+                                {r.parentChatPublications?.toLocaleString(
+                                  "ru-RU",
+                                ) ?? "Нет данных"}
+                              </td>
+                              <td>
+                                {r.thematicVideos?.toLocaleString("ru-RU") ??
+                                  "Нет данных"}
+                              </td>
+                              <td>
+                                {r.publicationReach?.toLocaleString("ru-RU") ??
+                                  "Нет данных"}
+                              </td>
+                              <td>
+                                {r.organizationsPercent === null
+                                  ? "Нет данных"
+                                  : r.organizationsPercent + "%"}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                )}
               </>
             )}
           </>
