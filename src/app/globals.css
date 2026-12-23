@@ -1446,3 +1446,19 @@ th {
  .tilda-subject-form { grid-template-columns:1fr; }
  .tilda-subject-actions { grid-column:auto; }
 }
+
+
+.import-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.import-result p { margin: 4px 0 0; color: inherit; }
+.import-result.success { color: var(--success); background: var(--success-soft); border-color: var(--success); }
+.import-result.failed { color: var(--destructive); background: var(--warning-soft); border-color: var(--destructive); }
