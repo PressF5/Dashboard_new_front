@@ -539,6 +539,28 @@ export default function DashboardPage() {
               : "Не удалось загрузить статистику СПО."}
           </div>
         )}
+        {tab === "tilda" && (
+          tildaDatesQuery.isPending ? <div className="empty-state">Загрузка дат статистики…</div>
+          : tildaDatesQuery.isError ? <div className="notice">Не удалось загрузить даты статистики.</div>
+          : tildaDates.length === 0 ? <div className="empty-state"><Globe2 size={34}/><h2>Статистика пока не загружена</h2><p>После загрузки Excel-файла данные появятся в этом разделе.</p></div>
+          : tildaStatisticsQuery.isPending ? <div className="empty-state">Загрузка статистики…</div>
+          : tildaStatisticsQuery.isError ? <div className="notice">Не удалось загрузить статистику за выбранную дату.</div>
+          : <>
+            <section className="summary-row">
+              <div className="summary-card"><div className="summary-icon blue"><Eye size={19}/></div><span>Всего просмотров</span><strong>{(tildaStatistics?.totalViews ?? 0).toLocaleString("ru-RU")}</strong><small>За выбранную дату загрузки</small></div>
+              <div className="summary-card"><div className="summary-icon violet"><FileSpreadsheet size={19}/></div><span>Страниц в статистике</span><strong>{tildaStatistics?.subjectCount ?? tildaMetrics.length}</strong><small>Предметов</small></div>
+            </section>
+            <section className="metrics-section"><div className="section-title"><div><h2>Просмотры по предметам</h2><p>Сравнение количества просмотров страниц</p></div></div>
+              <div className="tilda-bars">{tildaMetrics.slice().sort((a,b)=>b.views-a.views).map((item)=><div className="tilda-bar-row" key={item.subjectId}><span>{item.name}</span><div className="tilda-bar-track"><div className="tilda-bar-fill" style={{width: String((item.views/tildaMaxViews)*100)+"%"}}/></div><strong>{item.views.toLocaleString("ru-RU")}</strong></div>)}</div>
+            </section>
+            <section className="metrics-section"><div className="section-title"><div><h2>Подробная статистика</h2><p>Ссылки на страницы консультпункта</p></div></div>
+              <div className="table-wrap"><table><thead><tr><th>Предмет</th><th>Страница / ссылка</th><th>Просмотры</th></tr></thead><tbody>
+                {tildaMetrics.map((item)=><tr key={item.subjectId}><td>{item.name}</td><td><a className="tilda-page-link" href={item.pageUrl.startsWith("http") ? item.pageUrl : (process.env.NEXT_PUBLIC_TILDA_BASE_URL ?? "").replace(/\/+$/, "") + "/" + item.pageUrl.replace(/^\/+/, "")} target="_blank" rel="noreferrer">{item.pageUrl}<ExternalLink size={13}/></a></td><td>{item.views.toLocaleString("ru-RU")}</td></tr>)}
+              </tbody></table></div>
+            </section>
+            {tildaStatistics?.uploadedAt && <p className="tilda-uploaded-at">Файл загружен: {new Date(tildaStatistics.uploadedAt).toLocaleString("ru-RU")}</p>}
+          </>
+        )}
         {tab === "publications" && (
           <>
             {publicationDatesLoading ||
