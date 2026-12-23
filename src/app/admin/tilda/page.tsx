@@ -29,6 +29,13 @@ export default function TildaAdminPage() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ImportResult | null>(null);
   const [error, setError] = useState("");
+  const isTildaAdmin = user?.roleCode === "TILDA_ADMIN";
+  const queryClient = useQueryClient();
+  const uploadsQuery = useQuery({
+    queryKey: ["tilda-admin-uploads", user?.id],
+    queryFn: ({ signal }) => getTildaAdminUploads(authorization!, signal),
+    enabled: Boolean(authorization && isTildaAdmin),
+  });
 
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
