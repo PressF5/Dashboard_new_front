@@ -101,7 +101,7 @@ export default function AdminPage() {
               <FileSpreadsheet size={24} />
               <div>
                 <h2>Статистика консультпункта «УспешныйЕГЭ»</h2>
-                <p>Загрузка Excel, просмотр статистики и управление справочником предметов.</p>
+                <p>Загрузка Excel-файлов и обновление статистики.</p>
               </div>
             </div>
             <button className="primary-button" onClick={() => router.push("/admin/tilda")}>
