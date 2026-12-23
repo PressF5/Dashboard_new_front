@@ -126,7 +126,7 @@ export default function DashboardPage() {
   const [opened, setOpened] = useState<string[]>([]);
 
   const { authorized, authorization, user } = useAdminAuth();
-  const tildaAuthorization = user?.roleCode === "TILDA_ADMIN" ? authorization ?? undefined : undefined;
+  const tildaAuthorization = authorized ? authorization ?? undefined : undefined;
   const tildaDatesQuery = useQuery({ queryKey: ["tilda", "dates", user?.id ?? "public"], queryFn: ({ signal }) => getTildaDates(signal, tildaAuthorization), enabled: tab === "tilda" });
   const tildaDates = useMemo(() => (tildaDatesQuery.data ?? []).map((item) => item.date), [tildaDatesQuery.data]);
   useEffect(() => { if (tildaDates.length && !tildaDates.includes(tildaDate)) setTildaDate(tildaDates[0]); }, [tildaDates, tildaDate]);
