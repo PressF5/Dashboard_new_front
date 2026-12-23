@@ -15,3 +15,18 @@ export function getTildaStatistics(date: string, signal?: AbortSignal, authoriza
   const params = new URLSearchParams({ date });
   return apiFetch<TildaStatisticsResponse>("/api/tilda/statistics?" + params.toString(), { signal, headers: authHeaders(authorization) });
 }
+
+export type TildaUploadHistoryRow = {
+  snapshotDate: string;
+  fileName: string;
+  uploadedAt: string;
+  subjectCount: number;
+  totalViews: number;
+};
+
+export function getTildaAdminUploads(authorization: string, signal?: AbortSignal) {
+  return apiFetch<TildaUploadHistoryRow[]>("/api/admin/tilda/uploads", {
+    signal,
+    headers: { Authorization: authorization },
+  });
+}
