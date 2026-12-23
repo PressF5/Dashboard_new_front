@@ -1,11 +1,13 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, FileSpreadsheet, UploadCloud, XCircle } from "lucide-react";
 import { useAdminAuth } from "@/components/admin/admin-auth-provider";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { apiFetch } from "@/lib/api/client";
+import { getTildaAdminUploads } from "@/lib/api/tilda";
 
 function today() {
   const value = new Date();
@@ -47,6 +49,7 @@ export default function TildaAdminPage() {
         body,
       });
       setResult(response);
+      await queryClient.invalidateQueries({ queryKey: ["tilda-admin-uploads", user?.id] });
       setFile(null);
       form.reset();
     } catch (cause) {
@@ -78,6 +81,15 @@ export default function TildaAdminPage() {
         {result && <div className="import-result success"><CheckCircle2 size={18}/><div><strong>{result.message}</strong><p>Файл: {result.fileName}</p><p>Дата: {result.snapshotDate} · Предметов: {result.subjectCount} · Просмотров: {result.totalViews.toLocaleString("ru-RU")}</p></div></div>}
         {error && <div className="import-result failed"><XCircle size={18}/><span>{error}</span></div>}
       </form>
+      <section className="history-card">
+        <div className="section-title"><div><h2>История ваших загрузок</h2><p>В списке отображаются только файлы, загруженные этой учётной записью.</p></div></div>
+        {uploadsQuery.isPending ? <div className="empty-state">Загрузка истории…</div>
+          : uploadsQuery.isError ? <div className="notice">Не удалось загрузить историю загрузок.</div>
+          : uploadsQuery.data?.length ? <div className="table-wrap"><table><thead><tr><th>Дата статистики</th><th>Файл</th><th>Дата загрузки</th><th>Предметов</th><th>Просмотров</th></tr></thead><tbody>
+            {uploadsQuery.data.map((item) => <tr key={item.snapshotDate}><td>{new Date(item.snapshotDate + "T12:00:00").toLocaleDateString("ru-RU")}</td><td>{item.fileName}</td><td>{new Date(item.uploadedAt).toLocaleString("ru-RU")}</td><td>{item.subjectCount}</td><td>{item.totalViews.toLocaleString("ru-RU")}</td></tr>)}
+          </tbody></table></div>
+          : <div className="empty-state">Вы ещё не загружали файлы статистики.</div>}
+      </section>
     </main>
   );
 }
