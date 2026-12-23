@@ -33,6 +33,7 @@ import {
   Building2,
   ChevronDown,
   ChevronRight,
+  FileSpreadsheet,
   GraduationCap,
   Globe2,
   School,
