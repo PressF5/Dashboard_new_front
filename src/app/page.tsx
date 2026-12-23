@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -44,6 +45,8 @@ import {
   useSpoStatistics,
 } from "@/lib/queries/spo-queries";
 import type { SpoOrganizationOption } from "@/types/spo";
+import { getTildaDates, getTildaStatistics } from "@/lib/api/tilda";
+import { ExternalLink, Eye } from "lucide-react";
 
 import {
   SnilsOverview,
@@ -108,7 +111,8 @@ function PercentageRing({ value }: { value: number }) {
   );
 }
 export default function DashboardPage() {
-  const [tab, setTab] = useState<"school" | "spo" | "publications">("school");
+  const [tab, setTab] = useState<"school" | "spo" | "publications" | "tilda">("school");
+  const [tildaDate, setTildaDate] = useState("");
 
   const [spoOrganizationId, setSpoOrganizationId] = useState("");
 
@@ -122,6 +126,13 @@ export default function DashboardPage() {
   const [opened, setOpened] = useState<string[]>([]);
 
   const { authorized } = useAdminAuth();
+  const tildaDatesQuery = useQuery({ queryKey: ["tilda", "dates"], queryFn: ({ signal }) => getTildaDates(signal), enabled: tab === "tilda" });
+  const tildaDates = useMemo(() => (tildaDatesQuery.data ?? []).map((item) => item.date), [tildaDatesQuery.data]);
+  useEffect(() => { if (tildaDates.length && !tildaDates.includes(tildaDate)) setTildaDate(tildaDates[0]); }, [tildaDates, tildaDate]);
+  const tildaStatisticsQuery = useQuery({ queryKey: ["tilda", "statistics", tildaDate], queryFn: ({ signal }) => getTildaStatistics(tildaDate, signal), enabled: tab === "tilda" && Boolean(tildaDate) });
+  const tildaStatistics = tildaStatisticsQuery.data;
+  const tildaMetrics = tildaStatistics?.metrics ?? [];
+  const tildaMaxViews = Math.max(1, ...tildaMetrics.map((item) => item.views));
 
   // Справочники основной статистики.
   const {
@@ -396,10 +407,10 @@ export default function DashboardPage() {
           <Activity size={18} />
           <span>Публикации</span>
         </button>
-        <Link className="nav-item" style={{ marginTop: 8 }} href="/tilda">
+        <button className={"nav-item " + (tab === "tilda" ? "active" : "")} style={{ marginTop: 8 }} onClick={() => setTab("tilda")}>
           <Globe2 size={18} />
-          <span>Консультпункт «УспешныйЕГЭ»</span>
-        </Link>
+          <span>УспешныйЕГЭ</span>
+        </button>
         <div className="sidebar-note">
           <Activity size={17} />
           <div>
@@ -421,19 +432,11 @@ export default function DashboardPage() {
               АНАЛИТИКА · ЦИФРОВАЯ ОБРАЗОВАТЕЛЬНАЯ СРЕДА
             </p>
             <h1>
-              {tab === "school"
-                ? "НавигаТОР «Моя школа»"
-                : tab === "spo"
-                  ? "СПО"
-                  : "Публикации"}
+              {tab === "school" ? "НавигаТОР «Моя школа»" : tab === "spo" ? "СПО" : tab === "publications" ? "Публикации" : "Консультпункт «УспешныйЕГЭ»"}
             </h1>
 
             <p className="subtitle">
-              {tab === "school"
-                ? "Показатели образовательных организаций в разрезе МСУ"
-                : tab === "spo"
-                  ? "Показатели профессиональных образовательных организаций"
-                  : "Показатели публикационной активности образовательных организаций"}
+              {tab === "school" ? "Показатели образовательных организаций в разрезе МСУ" : tab === "spo" ? "Показатели профессиональных образовательных организаций" : tab === "publications" ? "Показатели публикационной активности образовательных организаций" : "Посещаемость страниц по предметам"}
             </p>
           </div>
           <div className="heading-actions">
@@ -455,7 +458,7 @@ export default function DashboardPage() {
             <ThemeToggle />
           </div>
         </header>
-        <section className="filters">
+        {tab !== "tilda" ? <section className="filters">
           <StatisticsDatePicker
             label="Дата статистики"
             selectedDate={tab === "publications" ? publicationDate : date}
@@ -517,7 +520,7 @@ export default function DashboardPage() {
               </select>
             </label>
           )}
-        </section>
+        </section> : <section className="filters"><StatisticsDatePicker label="Дата статистики" selectedDate={tildaDate} availableDates={tildaDates} onChange={setTildaDate} /></section>}
         {tab === "school" && orgsError && (
           <div className="notice">
             Не удалось загрузить список образовательных организаций.
