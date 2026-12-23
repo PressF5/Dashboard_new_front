@@ -44,7 +44,6 @@ export default function TildaAdminPage() {
       });
       setFile(null);
       setMessage(result.message + " Дата: " + result.snapshotDate + "; предметов: " + result.subjectCount + "; просмотров: " + result.totalViews + ".");
-      event.currentTarget.reset();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Не удалось загрузить файл."); }
     finally { setBusy(false); }
   }
