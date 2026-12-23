@@ -97,8 +97,16 @@ export default function AdminPage() {
 
         {user?.roleCode === "TILDA_ADMIN" && (
           <section className="upload-card">
-            <h2>Статистика Tilda</h2>
-            <p>Раздел управления статистикой сайта находится в разработке.</p>
+            <div className="upload-intro">
+              <FileSpreadsheet size={24} />
+              <div>
+                <h2>Статистика консультпункта «УспешныйЕГЭ»</h2>
+                <p>Загрузка Excel, просмотр статистики и управление справочником предметов.</p>
+              </div>
+            </div>
+            <button className="primary-button" onClick={() => router.push("/admin/tilda")}>
+              Перейти к управлению
+            </button>
           </section>
         )}
 
