@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import Image from "next/image";
+import Link from "next/link";
 
 import { motion } from "motion/react";
 
@@ -33,6 +34,7 @@ import {
   ChevronDown,
   ChevronRight,
   GraduationCap,
+  Globe2,
   School,
   Users,
 } from "lucide-react";
@@ -394,6 +396,10 @@ export default function DashboardPage() {
           <Activity size={18} />
           <span>Публикации</span>
         </button>
+        <Link className="nav-item" style={{ marginTop: 8 }} href="/tilda">
+          <Globe2 size={18} />
+          <span>Консультпункт «УспешныйЕГЭ»</span>
+        </Link>
         <div className="sidebar-note">
           <Activity size={17} />
           <div>
