@@ -125,11 +125,12 @@ export default function DashboardPage() {
 
   const [opened, setOpened] = useState<string[]>([]);
 
-  const { authorized } = useAdminAuth();
-  const tildaDatesQuery = useQuery({ queryKey: ["tilda", "dates"], queryFn: ({ signal }) => getTildaDates(signal), enabled: tab === "tilda" });
+  const { authorized, authorization, user } = useAdminAuth();
+  const tildaAuthorization = user?.roleCode === "TILDA_ADMIN" ? authorization ?? undefined : undefined;
+  const tildaDatesQuery = useQuery({ queryKey: ["tilda", "dates", user?.id ?? "public"], queryFn: ({ signal }) => getTildaDates(signal, tildaAuthorization), enabled: tab === "tilda" });
   const tildaDates = useMemo(() => (tildaDatesQuery.data ?? []).map((item) => item.date), [tildaDatesQuery.data]);
   useEffect(() => { if (tildaDates.length && !tildaDates.includes(tildaDate)) setTildaDate(tildaDates[0]); }, [tildaDates, tildaDate]);
-  const tildaStatisticsQuery = useQuery({ queryKey: ["tilda", "statistics", tildaDate], queryFn: ({ signal }) => getTildaStatistics(tildaDate, signal), enabled: tab === "tilda" && Boolean(tildaDate) });
+  const tildaStatisticsQuery = useQuery({ queryKey: ["tilda", "statistics", tildaDate, user?.id ?? "public"], queryFn: ({ signal }) => getTildaStatistics(tildaDate, signal, tildaAuthorization), enabled: tab === "tilda" && Boolean(tildaDate) });
   const tildaStatistics = tildaStatisticsQuery.data;
   const tildaMetrics = tildaStatistics?.metrics ?? [];
   const tildaMaxViews = Math.max(1, ...tildaMetrics.map((item) => item.views));
@@ -445,7 +446,7 @@ export default function DashboardPage() {
               <div>
                 <small>Последняя загрузка</small>
                 <strong>
-                  {(tab === "publications" ? publicationDate : date)
+                  {(tab === "publications" ? publicationDate : tab === "tilda" ? tildaDate : date)
                     ? new Date(
                         (tab === "publications" ? publicationDate : date) +
                           "T12:00:00",
