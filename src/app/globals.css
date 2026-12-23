@@ -1400,3 +1400,49 @@ th {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Статистика консультпункта Tilda */
+.tilda-topline { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.tilda-topline .back-link { margin-bottom:18px; }
+.tilda-filter-panel { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; padding:18px; margin-bottom:20px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
+.tilda-filter-panel .statistics-date-picker { width:min(280px,100%); }
+.tilda-file-name { display:flex; align-items:center; gap:8px; color:var(--muted-foreground); font-size:11px; overflow-wrap:anywhere; }
+.tilda-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:18px; }
+.tilda-summary-card,.tilda-panel { min-width:0; padding:20px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
+.tilda-summary-card { display:flex; flex-direction:column; gap:8px; }
+.tilda-summary-card span { color:var(--muted-foreground); font-size:12px; font-weight:600; }
+.tilda-summary-card strong { color:var(--foreground); font-size:30px; line-height:1.2; }
+.tilda-summary-card small { display:flex; align-items:center; gap:6px; color:var(--text-subtle); font-size:10px; }
+.tilda-panel { margin-bottom:18px; }
+.tilda-section-heading { display:flex; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.tilda-section-heading h2,.tilda-dictionary-card h2 { margin:0; color:var(--foreground); font-size:16px; font-weight:700; }
+.tilda-section-heading p,.tilda-dictionary-card .section-title p { margin:5px 0 0; color:var(--muted-foreground); font-size:11px; }
+.tilda-bars { display:flex; flex-direction:column; gap:13px; }
+.tilda-bar-row { display:grid; grid-template-columns:minmax(110px,190px) minmax(50px,1fr) 42px; align-items:center; gap:12px; font-size:11px; }
+.tilda-bar-row>span { color:var(--text-secondary); overflow-wrap:anywhere; }
+.tilda-bar-row>strong { text-align:right; color:var(--foreground); font-variant-numeric:tabular-nums; }
+.tilda-bar-track { height:10px; overflow:hidden; border-radius:99px; background:var(--progress-track); }
+.tilda-bar-fill { height:100%; min-width:0; border-radius:99px; background:var(--chart-1); transition:width .25s ease; }
+.tilda-table-wrap { overflow-x:auto; }
+.tilda-table { min-width:560px; }
+.tilda-table th,.tilda-table td { white-space:normal; }
+.tilda-table .numeric-cell { text-align:right; font-variant-numeric:tabular-nums; }
+.tilda-page-link { display:inline-flex; align-items:center; gap:6px; color:var(--accent); text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; }
+.tilda-page-path { color:var(--text-secondary); overflow-wrap:anywhere; }
+.tilda-config-note,.tilda-uploaded-at { margin:12px 0 0; color:var(--text-subtle); font-size:10px; line-height:1.5; }
+.tilda-subject-form { display:grid; grid-template-columns:minmax(180px,1fr) minmax(180px,1.4fr) 100px auto; align-items:end; gap:12px; margin:18px 0; }
+.tilda-subject-form label { min-width:0; }
+.tilda-active-toggle { display:flex; align-items:center; gap:8px; min-height:40px; color:var(--text-secondary); font-size:11px; }
+.tilda-subject-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; grid-column:1/-1; }
+.secondary-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface-muted); color:var(--foreground); font-size:11px; font-weight:600; }
+.secondary-button:hover { background:var(--surface-hover); }
+.tilda-subject-actions .primary-button { margin-top:0; }
+@media(max-width:720px) {
+ .tilda-filter-panel { align-items:stretch; flex-direction:column; }
+ .tilda-filter-panel .statistics-date-picker { width:100%; }
+ .tilda-summary-grid { grid-template-columns:1fr; }
+ .tilda-bar-row { grid-template-columns:minmax(95px,1fr) minmax(40px,1.2fr) 34px; gap:8px; }
+ .tilda-subject-form { grid-template-columns:1fr; }
+ .tilda-subject-actions { grid-column:auto; }
+}
