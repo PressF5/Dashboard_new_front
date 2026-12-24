@@ -7,7 +7,7 @@ import { ArrowLeft, CheckCircle2, FileSpreadsheet, UploadCloud, XCircle } from "
 import { useAdminAuth } from "@/components/admin/admin-auth-provider";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { apiFetch } from "@/lib/api/client";
-import { getTildaAdminUploads } from "@/lib/api/tilda";
+import { getTildaAdminImportHistory } from "@/lib/api/tilda";
 
 function today() {
   const value = new Date();
@@ -33,7 +33,7 @@ export default function TildaAdminPage() {
   const queryClient = useQueryClient();
   const uploadsQuery = useQuery({
     queryKey: ["tilda-admin-uploads", user?.id],
-    queryFn: ({ signal }) => getTildaAdminUploads(authorization!, signal),
+    queryFn: ({ signal }) => getTildaAdminImportHistory(authorization!, signal),
     enabled: Boolean(authorization && isTildaAdmin),
   });
 
@@ -89,13 +89,24 @@ export default function TildaAdminPage() {
         {error && <div className="import-result failed"><XCircle size={18}/><div><strong>Импорт не выполнен</strong><p>{error}</p></div></div>}
       </form>
       <section className="history-card">
-        <div className="section-title"><div><h2>История ваших загрузок</h2><p>В списке отображаются только файлы, загруженные этой учётной записью.</p></div></div>
+        <div className="section-title"><div><h2>История ваших загрузок</h2><p>Отображаются успешные и неудачные попытки загрузки этой учётной записи.</p></div></div>
         {uploadsQuery.isPending ? <div className="empty-state">Загрузка истории…</div>
           : uploadsQuery.isError ? <div className="notice">Не удалось загрузить историю загрузок.</div>
           : uploadsQuery.data?.length ? <div className="table-wrap"><table><thead><tr><th>Загружено</th><th>Дата статистики</th><th>Файл</th><th>Статус</th></tr></thead><tbody>
-            {uploadsQuery.data.map((item) => <tr key={item.snapshotDate}><td>{new Date(item.uploadedAt).toLocaleString("ru-RU")}</td><td>{new Date(item.snapshotDate + "T12:00:00").toLocaleDateString("ru-RU")}</td><td>{item.fileName}</td><td><span className="status success"><CheckCircle2 size={14}/>Импорт завершён</span></td></tr>)}
+            {uploadsQuery.data.map((item) => <tr key={item.id}>
+              <td>{new Date(item.uploaded_at).toLocaleString("ru-RU")}</td>
+              <td>{new Date(item.snapshot_date + "T12:00:00").toLocaleDateString("ru-RU")}</td>
+              <td>{item.original_filename || "—"}</td>
+              <td>
+                <span className={item.status === "SUCCESS" ? "status success" : "status failed"}>
+                  {item.status === "SUCCESS" ? <CheckCircle2 size={14}/> : <XCircle size={14}/>}
+                  {item.status === "SUCCESS" ? "Импорт завершён" : "Импорт не выполнен"}
+                </span>
+                {item.status !== "SUCCESS" && item.message && <p className="status-detail">{item.message}</p>}
+              </td>
+            </tr>)}
           </tbody></table></div>
-          : <div className="empty-state">Вы ещё не загружали файлы статистики.</div>}
+          : <div className="empty-state">Попыток импорта пока нет.</div>}
       </section>
     </main>
   );
