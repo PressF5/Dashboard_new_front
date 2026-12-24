@@ -61,6 +61,7 @@ export default function DistanceLearningAdminPage() {
       setFile(null);
       form.reset();
     } catch (cause) {
+      await queryClient.invalidateQueries({ queryKey: ["distance-learning-admin-uploads", user?.id] });
       setError(cause instanceof Error ? cause.message : "Не удалось загрузить файл.");
     } finally {
       setBusy(false);
