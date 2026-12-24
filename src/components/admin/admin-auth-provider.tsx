@@ -82,7 +82,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     refreshPromiseRef.current = request;
 
     try {
-      await request;
+      return await request;
     } finally {
       if (refreshPromiseRef.current === request) {
         refreshPromiseRef.current = null;
