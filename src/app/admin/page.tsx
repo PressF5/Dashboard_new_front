@@ -112,11 +112,16 @@ export default function AdminPage() {
 
         {user?.roleCode === "DISTANCE_ADMIN" && (
           <section className="upload-card">
-            <h2>Статистика дистанционного обучения</h2>
-            <p>
-              Раздел управления статистикой дистанционного обучения находится в
-              разработке.
-            </p>
+            <div className="upload-intro">
+              <FileSpreadsheet size={24} />
+              <div>
+                <h2>Статистика дистанционного обучения</h2>
+                <p>Загрузка Excel-файлов и просмотр истории собственных загрузок.</p>
+              </div>
+            </div>
+            <button className="primary-button" onClick={() => router.push("/admin/distance-learning")}>
+              Перейти к управлению
+            </button>
           </section>
         )}
 
