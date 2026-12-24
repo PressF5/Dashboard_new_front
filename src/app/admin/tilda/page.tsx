@@ -60,6 +60,7 @@ export default function TildaAdminPage() {
       setFile(null);
       form.reset();
     } catch (cause) {
+      await queryClient.invalidateQueries({ queryKey: ["tilda-admin-uploads", user?.id] });
       setError(cause instanceof Error ? cause.message : "Не удалось загрузить файл.");
     } finally {
       setBusy(false);
