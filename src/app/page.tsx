@@ -283,7 +283,7 @@ export default function DashboardPage() {
   const publicationRows: PublicationRow[] = publicationData?.metrics ?? [];
 
   const loading =
-    datesLoading ||
+    ((tab === "school" || tab === "spo") && datesLoading) ||
     (tab === "school" &&
       (msuLoading || (!!msuId && orgsLoading) || (!!date && statsLoading))) ||
     (tab === "spo" && !!date && (spoOrganizationsLoading || spoStatsLoading));
@@ -461,7 +461,7 @@ export default function DashboardPage() {
                 <strong>
                   {(tab === "publications" ? publicationDate : tab === "tilda" ? tildaDate : tab === "distance-learning" ? distanceLearningDate : date)
                     ? new Date(
-                        (tab === "publications" ? publicationDate : tab === "tilda" ? tildaDate : date) +
+                        (tab === "publications" ? publicationDate : tab === "tilda" ? tildaDate : tab === "distance-learning" ? distanceLearningDate : date) +
                           "T12:00:00",
                       ).toLocaleDateString("ru-RU")
                     : "Нет данных"}
