@@ -576,10 +576,12 @@ export default function DashboardPage() {
                       const children = section.metrics.filter((item) => item.parentKey === metric.key);
                       return children.length ? <article className="metric-card distance-learning-group" key={metric.key}>
                         <div className="metric-top"><span>{metric.label}</span></div>
+                        {metric.note && <p className="distance-learning-note">{metric.note}</p>}
                         {metric.value !== null && <strong className="metric-value">{formatDistanceLearningValue(metric.value)}</strong>}
-                        <div className="distance-learning-children">{children.map((child) => <div className="distance-learning-child" key={child.key}><span>{child.label}</span><strong>{formatDistanceLearningValue(child.value)}</strong></div>)}</div>
+                        <div className="distance-learning-children">{children.map((child) => <div className="distance-learning-child" key={child.key}><span>{child.label}{child.note && <small className="distance-learning-note">{child.note}</small>}</span><strong>{formatDistanceLearningValue(child.value)}</strong></div>)}</div>
                       </article> : <article className="metric-card" key={metric.key}>
                         <div className="metric-top"><span>{metric.label}</span></div>
+                        {metric.note && <p className="distance-learning-note">{metric.note}</p>}
                         <div className="metric-card-content"><strong className={metric.value === null ? "metric-value no-data" : "metric-value"}>{formatDistanceLearningValue(metric.value)}</strong></div>
                       </article>;
                     })}
