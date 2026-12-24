@@ -38,6 +38,7 @@ import {
   Globe2,
   School,
   Users,
+  Monitor,
 } from "lucide-react";
 
 import {
@@ -46,6 +47,7 @@ import {
 } from "@/lib/queries/spo-queries";
 import type { SpoOrganizationOption } from "@/types/spo";
 import { getTildaDates, getTildaStatistics } from "@/lib/api/tilda";
+import { getDistanceLearningDates, getDistanceLearningStatistics } from "@/lib/api/distance-learning";
 import { ExternalLink, Eye } from "lucide-react";
 
 import {
@@ -111,8 +113,9 @@ function PercentageRing({ value }: { value: number }) {
   );
 }
 export default function DashboardPage() {
-  const [tab, setTab] = useState<"school" | "spo" | "publications" | "tilda">("school");
+  const [tab, setTab] = useState<"school" | "spo" | "publications" | "tilda" | "distance-learning">("school");
   const [tildaDate, setTildaDate] = useState("");
+  const [distanceLearningDate, setDistanceLearningDate] = useState("");
 
   const [spoOrganizationId, setSpoOrganizationId] = useState("");
 
