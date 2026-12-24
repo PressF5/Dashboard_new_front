@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -21,6 +21,7 @@ type RecordRow = {
   original_filename: string;
   status: string;
   message: string;
+  import_type: "STATISTICS" | "PUBLICATIONS" | null;
   schools_read: number;
   created_or_updated_msu: number;
   spo_organizations_read?: number;
@@ -46,6 +47,8 @@ export default function ImportsPage() {
 
   const [file, setFile] = useState<File | null>(null);
   const [publicationFile, setPublicationFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const publicationFileInputRef = useRef<HTMLInputElement>(null);
 
   const [snapshotDate, setSnapshotDate] = useState(getTodayLocalDate);
   const [publicationSnapshotDate, setPublicationSnapshotDate] =
@@ -62,10 +65,14 @@ export default function ImportsPage() {
 
   const canImportStatistics = user?.roleCode === "STATISTICS_ADMIN";
   const canImportPublications = user?.roleCode === "PUBLICATIONS_ADMIN";
-  const visibleRecords = records.filter((record) => {
-    const isPublicationImport = record.message?.toLowerCase().includes("публикац");
-    return canImportPublications ? isPublicationImport : canImportStatistics ? !isPublicationImport : false;
-  });
+  // Backend already restricts history to the current administrator and import type.
+  const visibleRecords = records.filter((record) =>
+    canImportPublications
+      ? record.import_type === "PUBLICATIONS"
+      : canImportStatistics
+        ? record.import_type === "STATISTICS"
+        : false,
+  );
 
   const loadHistory = useCallback(async () => {
     if (!authorization) {
@@ -131,15 +138,16 @@ export default function ImportsPage() {
       });
 
       setFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
 
       await loadHistory();
 
       setMessage(
-        `Импорт завершён: дата ${data.snapshotDate}, МСУ: ${data.msuCount}, ОО: ${data.schoolsRead ?? 0}.`,
+        `Импорт завершён. Дата: ${data.snapshotDate}, МСУ: ${data.msuCount}, ОО: ${data.schoolsRead ?? 0}.`,
       );
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Ошибка загрузки файла.",
+        `Импорт не выполнен. ${error instanceof Error ? error.message : "Ошибка загрузки файла."}`,
       );
     } finally {
       setBusy(false);
@@ -184,15 +192,16 @@ export default function ImportsPage() {
       );
 
       setPublicationFile(null);
+      if (publicationFileInputRef.current) publicationFileInputRef.current.value = "";
 
       await loadHistory();
 
       setPublicationMessage(
-        `Публикации загружены: дата ${data.snapshotDate}, МСУ: ${data.msuCount}.`,
+        `Импорт завершён. Дата: ${data.snapshotDate}, МСУ: ${data.msuCount}.`,
       );
     } catch (error) {
       setPublicationMessage(
-        error instanceof Error ? error.message : "Ошибка загрузки публикаций.",
+        `Импорт не выполнен. ${error instanceof Error ? error.message : "Ошибка загрузки публикаций."}`,
       );
     } finally {
       setPublicationBusy(false);
@@ -273,6 +282,7 @@ export default function ImportsPage() {
 
           <label className="file-picker" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const droppedFile = e.dataTransfer.files?.[0]; if (droppedFile && /\.(xlsx|xls)$/i.test(droppedFile.name)) setFile(droppedFile); }}>
             <input
+              ref={fileInputRef}
               type="file"
               accept=".xlsx,.xls"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
@@ -318,6 +328,7 @@ export default function ImportsPage() {
 
           <label className="file-picker" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const droppedFile = e.dataTransfer.files?.[0]; if (droppedFile && /\.(xlsx|xls)$/i.test(droppedFile.name)) setPublicationFile(droppedFile); }}>
             <input
+              ref={publicationFileInputRef}
               type="file"
               accept=".xlsx,.xls"
               onChange={(e) => setPublicationFile(e.target.files?.[0] ?? null)}
@@ -401,7 +412,7 @@ export default function ImportsPage() {
                 </tr>
               ))}
 
-              {!records.length && (
+              {!visibleRecords.length && (
                 <tr>
                   <td colSpan={4} className="table-empty">
                     История загрузок пока пуста.
