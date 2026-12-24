@@ -146,6 +146,7 @@ export default function ImportsPage() {
         `Импорт завершён. Дата: ${data.snapshotDate}, МСУ: ${data.msuCount}, ОО: ${data.schoolsRead ?? 0}.`,
       );
     } catch (error) {
+      await loadHistory();
       setMessage(
         `Импорт не выполнен. ${error instanceof Error ? error.message : "Ошибка загрузки файла."}`,
       );
@@ -200,6 +201,7 @@ export default function ImportsPage() {
         `Импорт завершён. Дата: ${data.snapshotDate}, МСУ: ${data.msuCount}.`,
       );
     } catch (error) {
+      await loadHistory();
       setPublicationMessage(
         `Импорт не выполнен. ${error instanceof Error ? error.message : "Ошибка загрузки публикаций."}`,
       );
