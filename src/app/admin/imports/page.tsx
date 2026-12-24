@@ -61,6 +61,10 @@ export default function ImportsPage() {
 
   const canImportStatistics = user?.roleCode === "STATISTICS_ADMIN";
   const canImportPublications = user?.roleCode === "PUBLICATIONS_ADMIN";
+  const visibleRecords = records.filter((record) => {
+    const isPublicationImport = record.message?.toLowerCase().includes("публикац");
+    return canImportPublications ? isPublicationImport : canImportStatistics ? !isPublicationImport : false;
+  });
 
   const loadHistory = useCallback(async () => {
     if (!authorization) {
@@ -229,16 +233,17 @@ export default function ImportsPage() {
       </Link>
 
       <header className="admin-heading">
-        <div className="admin-icon">
-          <FileSpreadsheet size={25} />
-        </div>
-
-        <div>
-          <p className="eyebrow">УПРАВЛЕНИЕ ДАННЫМИ</p>
-          <h1>Импорт статистики</h1>
-          <p className="subtitle">
-            Администратор: {user?.username} ({user?.roleName})
-          </p>
+        <div className="admin-heading-info">
+          <div className="admin-icon">
+            <FileSpreadsheet size={25} />
+          </div>
+          <div>
+            <p className="eyebrow">УПРАВЛЕНИЕ ДАННЫМИ</p>
+            <h1>Импорт статистики</h1>
+            <p className="subtitle">
+              Администратор: {user?.username} ({user?.roleName})
+            </p>
+          </div>
         </div>
       </header>
 
@@ -367,15 +372,12 @@ export default function ImportsPage() {
                 <th>Загружено</th>
                 <th>Дата статистики</th>
                 <th>Файл</th>
-                <th>МСУ</th>
-                <th>ОО</th>
-                <th>СПО</th>
                 <th>Статус</th>
               </tr>
             </thead>
 
             <tbody>
-              {records.map((record) => (
+              {visibleRecords.map((record) => (
                 <tr key={record.id}>
                   <td>
                     {new Date(record.uploaded_at).toLocaleString("ru-RU")}
@@ -386,28 +388,18 @@ export default function ImportsPage() {
                     ).toLocaleDateString("ru-RU")}
                   </td>
                   <td>{record.original_filename || "—"}</td>
-                  <td>{record.created_or_updated_msu}</td>
-                  <td>{record.schools_read}</td>
-                  <td>{record.spo_organizations_read ?? 0}</td>
                   <td>
-                    <span
-                      className={
-                        record.status === "SUCCESS"
-                          ? "status success"
-                          : "status failed"
-                      }
-                    >
-                      <CheckCircle2 size={14} />
-                      {record.status}
+                    <span className={record.status === "SUCCESS" ? "status success" : "status failed"}>
+                      {record.status === "SUCCESS" ? <CheckCircle2 size={14} /> : null}
+                      {record.message || (record.status === "SUCCESS" ? "Импорт завершён" : "Ошибка импорта")}
                     </span>
-                    <small className="status-message">{record.message}</small>
                   </td>
                 </tr>
               ))}
 
               {!records.length && (
                 <tr>
-                  <td colSpan={7} className="table-empty">
+                  <td colSpan={4} className="table-empty">
                     История загрузок пока пуста.
                   </td>
                 </tr>
