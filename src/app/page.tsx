@@ -421,6 +421,10 @@ export default function DashboardPage() {
           <Globe2 size={18} />
           <span>УспешныйЕГЭ</span>
         </button>
+        <button className={"nav-item " + (tab === "distance-learning" ? "active" : "")} style={{ marginTop: 8 }} onClick={() => setTab("distance-learning")}>
+          <Monitor size={18} />
+          <span>Дистанционное обучение</span>
+        </button>
         <div className="sidebar-note">
           <Activity size={17} />
           <div>
@@ -442,11 +446,11 @@ export default function DashboardPage() {
               АНАЛИТИКА · ЦИФРОВАЯ ОБРАЗОВАТЕЛЬНАЯ СРЕДА
             </p>
             <h1>
-              {tab === "school" ? "НавигаТОР «Моя школа»" : tab === "spo" ? "СПО" : tab === "publications" ? "Публикации" : "Консультпункт «УспешныйЕГЭ»"}
+              {tab === "school" ? "НавигаТОР «Моя школа»" : tab === "spo" ? "СПО" : tab === "publications" ? "Публикации" : tab === "distance-learning" ? "Дистанционное обучение" : "Консультпункт «УспешныйЕГЭ»"}
             </h1>
 
             <p className="subtitle">
-              {tab === "school" ? "Показатели образовательных организаций в разрезе МСУ" : tab === "spo" ? "Показатели профессиональных образовательных организаций" : tab === "publications" ? "Показатели публикационной активности образовательных организаций" : "Посещаемость страниц по предметам"}
+              {tab === "school" ? "Показатели образовательных организаций в разрезе МСУ" : tab === "spo" ? "Показатели профессиональных образовательных организаций" : tab === "publications" ? "Показатели публикационной активности образовательных организаций" : tab === "distance-learning" ? "Организационный и методический контуры" : "Посещаемость страниц по предметам"}
             </p>
           </div>
           <div className="heading-actions">
@@ -455,7 +459,7 @@ export default function DashboardPage() {
               <div>
                 <small>Последняя загрузка</small>
                 <strong>
-                  {(tab === "publications" ? publicationDate : tab === "tilda" ? tildaDate : date)
+                  {(tab === "publications" ? publicationDate : tab === "tilda" ? tildaDate : tab === "distance-learning" ? distanceLearningDate : date)
                     ? new Date(
                         (tab === "publications" ? publicationDate : tab === "tilda" ? tildaDate : date) +
                           "T12:00:00",
