@@ -82,7 +82,7 @@ export default function DistanceLearningAdminPage() {
         </div>
       </header>
       <form className="upload-card" onSubmit={upload}>
-        <div className="upload-intro"><UploadCloud size={24}/><div><h2>Импорт Excel-файла</h2><p>Загрузите подготовленный файл с двумя столбцами: показатель и количество. Импортируются данные организационного и методического контуров.</p></div></div>
+        <div className="upload-intro"><UploadCloud size={24}/><div><h2>Импорт Excel-файла</h2><p>Загрузите подготовленный файл: столбец A — показатель, B — количество, C — необязательное примечание (например, названия для пункта «Другое»). Импортируются данные организационного и методического контуров.</p></div></div>
         <label>Дата статистики<input type="date" value={snapshotDate} onChange={(event) => setSnapshotDate(event.target.value)} required/></label>
         <label className="file-picker"><input type="file" accept=".xlsx,.xls" onChange={(event) => setFile(event.target.files?.[0] ?? null)} required/><FileSpreadsheet size={22}/><span>{file?.name ?? "Выберите Excel-файл"}</span></label>
         <button className="primary-button" type="submit" disabled={busy || !file || !snapshotDate}>{busy ? "Обработка…" : "Загрузить статистику"}</button>
