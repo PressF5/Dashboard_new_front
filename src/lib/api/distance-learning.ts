@@ -4,6 +4,7 @@ export type DistanceLearningMetric = {
   key: string;
   parentKey: string | null;
   label: string;
+  note?: string | null;
   value: number | string | null;
   order: number;
 };
