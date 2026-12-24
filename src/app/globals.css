@@ -1471,3 +1471,6 @@ th {
 .distance-learning-child { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; color:var(--text-secondary); font-size:12px; line-height:1.5; }
 .distance-learning-child strong { flex:0 0 auto; color:var(--foreground); font-size:15px; font-variant-numeric:tabular-nums; }
 @media(max-width:720px) { .distance-learning-metrics { grid-template-columns:1fr; } }
+
+.distance-learning-note { margin:4px 0 0; color:var(--muted-foreground); font-size:11px; line-height:1.45; }
+.distance-learning-child .distance-learning-note { display:block; }
