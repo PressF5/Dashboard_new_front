@@ -567,8 +567,11 @@ export default function DashboardPage() {
                 return <section className="category" key={section.code}>
                   <button className="category-toggle" onClick={() => setOpened((old) => old.includes("distance-" + section.code) ? old.filter((key) => key !== "distance-" + section.code) : [...old, "distance-" + section.code])}>
                     <span className="category-number">{String(sectionIndex + 1).padStart(2, "0")}</span>
-                    <span className="category-name"><strong>{section.title}</strong><small>{section.metrics.length} показателей</small></span>
-                    <span className="category-count">{section.metrics.filter((metric) => metric.value !== null).length}/{section.metrics.length}</span>
+                    <span className="category-name"><strong>{section.title}</strong><small>{section.metrics.filter((metric) => !(metric.value === null && section.metrics.some((child) => child.parentKey === metric.key))).length} показателей</small></span>
+                    <span className="category-count">
+                      {section.metrics.filter((metric) => !(metric.value === null && section.metrics.some((child) => child.parentKey === metric.key)) && metric.value !== null && metric.value !== undefined && metric.value !== "").length}/
+                      {section.metrics.filter((metric) => !(metric.value === null && section.metrics.some((child) => child.parentKey === metric.key))).length}
+                    </span>
                     {opened.includes("distance-" + section.code) ? <ChevronDown size={19}/> : <ChevronRight size={19}/>}
                   </button>
                   {opened.includes("distance-" + section.code) && <div className="distance-learning-metrics">
