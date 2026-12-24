@@ -534,7 +534,7 @@ export default function DashboardPage() {
               </select>
             </label>
           )}
-        </section> : <section className="filters"><StatisticsDatePicker label="Дата статистики" selectedDate={tildaDate} availableDates={tildaDates} onChange={setTildaDate} /></section>}
+        </section> : tab === "tilda" ? <section className="filters"><StatisticsDatePicker label="Дата статистики" selectedDate={tildaDate} availableDates={tildaDates} onChange={setTildaDate} /></section> : null}
         {tab === "distance-learning" && <section className="filters"><StatisticsDatePicker label="Дата статистики" selectedDate={distanceLearningDate} availableDates={distanceLearningDates} onChange={setDistanceLearningDate} /></section>}
         {tab === "school" && orgsError && (
           <div className="notice">
