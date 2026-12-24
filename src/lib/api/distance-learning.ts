@@ -51,3 +51,20 @@ export function getDistanceLearningAdminUploads(authorization: string, signal?: 
     headers: { Authorization: authorization },
   });
 }
+
+export type DistanceLearningAdminImportHistoryRow = {
+  id: number;
+  uploaded_at: string;
+  snapshot_date: string;
+  original_filename: string | null;
+  status: "SUCCESS" | "FAILED" | "PROCESSING";
+  message: string | null;
+  import_type: "DISTANCE_LEARNING";
+};
+
+export function getDistanceLearningAdminImportHistory(authorization: string, signal?: AbortSignal) {
+  return apiFetch<DistanceLearningAdminImportHistoryRow[]>("/api/admin/imports", {
+    signal,
+    headers: { Authorization: authorization },
+  });
+}
