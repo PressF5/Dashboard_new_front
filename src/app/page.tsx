@@ -554,6 +554,40 @@ export default function DashboardPage() {
               : "Не удалось загрузить статистику СПО."}
           </div>
         )}
+        {tab === "distance-learning" && (
+          distanceLearningDatesQuery.isPending ? <div className="empty-state">Загрузка дат статистики…</div>
+          : distanceLearningDatesQuery.isError ? <div className="notice">Не удалось загрузить даты статистики.</div>
+          : distanceLearningDates.length === 0 ? <div className="empty-state"><Monitor size={34}/><h2>Статистика пока не загружена</h2><p>После загрузки Excel-файла данные появятся в этом разделе.</p></div>
+          : distanceLearningStatisticsQuery.isPending ? <div className="empty-state">Загрузка статистики…</div>
+          : distanceLearningStatisticsQuery.isError ? <div className="notice">Не удалось загрузить статистику за выбранную дату.</div>
+          : distanceLearningSections.length === 0 ? <div className="empty-state">Нет показателей за выбранную дату.</div>
+          : <section className="metrics-section">
+              {distanceLearningSections.map((section, sectionIndex) => {
+                const roots = section.metrics.filter((metric) => !metric.parentKey);
+                return <section className="category" key={section.code}>
+                  <button className="category-toggle" onClick={() => setOpened((old) => old.includes("distance-" + section.code) ? old.filter((key) => key !== "distance-" + section.code) : [...old, "distance-" + section.code])}>
+                    <span className="category-number">{String(sectionIndex + 1).padStart(2, "0")}</span>
+                    <span className="category-name"><strong>{section.title}</strong><small>{section.metrics.length} показателей</small></span>
+                    <span className="category-count">{section.metrics.filter((metric) => metric.value !== null).length}/{section.metrics.length}</span>
+                    {opened.includes("distance-" + section.code) ? <ChevronDown size={19}/> : <ChevronRight size={19}/ >}
+                  </button>
+                  {opened.includes("distance-" + section.code) && <div className="distance-learning-metrics">
+                    {roots.map((metric) => {
+                      const children = section.metrics.filter((item) => item.parentKey === metric.key);
+                      return children.length ? <article className="metric-card distance-learning-group" key={metric.key}>
+                        <div className="metric-top"><span>{metric.label}</span></div>
+                        {metric.value !== null && <strong className="metric-value">{formatDistanceLearningValue(metric.value)}</strong>}
+                        <div className="distance-learning-children">{children.map((child) => <div className="distance-learning-child" key={child.key}><span>{child.label}</span><strong>{formatDistanceLearningValue(child.value)}</strong></div>)}</div>
+                      </article> : <article className="metric-card" key={metric.key}>
+                        <div className="metric-top"><span>{metric.label}</span></div>
+                        <div className="metric-card-content"><strong className={metric.value === null ? "metric-value no-data" : "metric-value"}>{formatDistanceLearningValue(metric.value)}</strong></div>
+                      </article>;
+                    })}
+                  </div>}
+                </section>;
+              })}
+            </section>
+        )}
         {tab === "tilda" && (
           tildaDatesQuery.isPending ? <div className="empty-state">Загрузка дат статистики…</div>
           : tildaDatesQuery.isError ? <div className="notice">Не удалось загрузить даты статистики.</div>
