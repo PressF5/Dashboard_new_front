@@ -624,20 +624,39 @@ footer {
 }
 .file-picker {
   display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 12px;
-  border: 1px dashed var(--input);
-  background: var(--surface-muted);
-  border-radius: 11px;
-  padding: 17px;
+  width: 100%;
+  min-height: 148px;
+  box-sizing: border-box;
+  border: 2px dashed var(--success);
+  background: var(--success-soft);
+  border-radius: 13px;
+  padding: 24px;
   margin-top: 18px;
-  font-size: 12px;
-  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+  text-align: center;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
+.file-picker:hover,
+.file-picker:focus-within {
+  border-color: var(--success);
+  background: var(--success-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 15%, transparent);
+}
+.file-picker > svg { color: var(--success); width: 28px; height: 28px; }
 .file-picker input {
-  max-width: 250px;
-  font-size: 11px;
+  width: 100%;
+  max-width: 100%;
+  font-size: 12px;
+  cursor: pointer;
 }
+.file-picker span { overflow-wrap: anywhere; }
 .table-wrap {
   overflow: auto;
 }
