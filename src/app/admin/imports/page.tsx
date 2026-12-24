@@ -270,7 +270,7 @@ export default function ImportsPage() {
             />
           </label>
 
-          <label className="file-picker" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const droppedFile = e.dataTransfer.files?.[0]; if (droppedFile && /\\.(xlsx|xls)$/i.test(droppedFile.name)) setFile(droppedFile); }}>
+          <label className="file-picker" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const droppedFile = e.dataTransfer.files?.[0]; if (droppedFile && /\.(xlsx|xls)$/i.test(droppedFile.name)) setFile(droppedFile); }}>
             <input
               type="file"
               accept=".xlsx,.xls"
@@ -315,7 +315,7 @@ export default function ImportsPage() {
             />
           </label>
 
-          <label className="file-picker" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const droppedFile = e.dataTransfer.files?.[0]; if (droppedFile && /\\.(xlsx|xls)$/i.test(droppedFile.name)) setPublicationFile(droppedFile); }}>
+          <label className="file-picker" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const droppedFile = e.dataTransfer.files?.[0]; if (droppedFile && /\.(xlsx|xls)$/i.test(droppedFile.name)) setPublicationFile(droppedFile); }}>
             <input
               type="file"
               accept=".xlsx,.xls"
