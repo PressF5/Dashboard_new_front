@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   CheckCircle2,
+  XCircle,
   FileSpreadsheet,
   LockKeyhole,
   UploadCloud,
@@ -390,9 +391,12 @@ export default function ImportsPage() {
                   <td>{record.original_filename || "—"}</td>
                   <td>
                     <span className={record.status === "SUCCESS" ? "status success" : "status failed"}>
-                      {record.status === "SUCCESS" ? <CheckCircle2 size={14} /> : null}
-                      {record.message || (record.status === "SUCCESS" ? "Импорт завершён" : "Ошибка импорта")}
+                      {record.status === "SUCCESS" ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
+                      {record.status === "SUCCESS" ? "Импорт завершён" : "Импорт не выполнен"}
                     </span>
+                    {record.status !== "SUCCESS" && record.message && (
+                      <p className="status-detail">{record.message}</p>
+                    )}
                   </td>
                 </tr>
               ))}
