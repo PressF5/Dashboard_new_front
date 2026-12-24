@@ -569,7 +569,7 @@ export default function DashboardPage() {
                     <span className="category-number">{String(sectionIndex + 1).padStart(2, "0")}</span>
                     <span className="category-name"><strong>{section.title}</strong><small>{section.metrics.length} показателей</small></span>
                     <span className="category-count">{section.metrics.filter((metric) => metric.value !== null).length}/{section.metrics.length}</span>
-                    {opened.includes("distance-" + section.code) ? <ChevronDown size={19}/> : <ChevronRight size={19}/ >}
+                    {opened.includes("distance-" + section.code) ? <ChevronDown size={19}/> : <ChevronRight size={19}/>}
                   </button>
                   {opened.includes("distance-" + section.code) && <div className="distance-learning-metrics">
                     {roots.map((metric) => {
@@ -1066,8 +1066,7 @@ export default function DashboardPage() {
           <div className="notice">{stats.message}</div>
         )}
         <footer>
-          НавигаТОР «Моя школа» · Данные соответствуют выбранной загрузке
-          отчёта.
+          {tab === "distance-learning" ? "Дистанционное обучение · Данные соответствуют выбранной дате мониторинга." : "НавигаТОР «Моя школа» · Данные соответствуют выбранной загрузке отчёта."}
         </footer>
       </main>
     </div>
