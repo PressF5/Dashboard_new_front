@@ -7,6 +7,12 @@ if (!API_BASE_URL) {
 const CSRF_COOKIE_NAME = "XSRF-TOKEN";
 const CSRF_HEADER_NAME = "X-XSRF-TOKEN";
 
+let accessTokenRefreshHandler: (() => Promise<string | null>) | null = null;
+
+export function setAccessTokenRefreshHandler(handler: (() => Promise<string | null>) | null) {
+  accessTokenRefreshHandler = handler;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -75,12 +81,31 @@ export async function apiFetch<T>(
     headers.set(CSRF_HEADER_NAME, csrfToken);
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const request = () => fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     method,
     headers,
     credentials: "include",
   });
+
+  let response = await request();
+
+  // Access token refresh is attempted once for authenticated API requests.
+  // The refresh endpoint itself is excluded to prevent recursion.
+  if (
+    response.status === 401 &&
+    headers.has("Authorization") &&
+    endpoint !== "/api/auth/refresh" &&
+    endpoint !== "/api/auth/login" &&
+    endpoint !== "/api/auth/logout" &&
+    accessTokenRefreshHandler
+  ) {
+    const refreshedAuthorization = await accessTokenRefreshHandler();
+    if (refreshedAuthorization) {
+      headers.set("Authorization", refreshedAuthorization);
+      response = await request();
+    }
+  }
 
   if (!response.ok) {
     let message = `Ошибка запроса: ${response.status}`;
