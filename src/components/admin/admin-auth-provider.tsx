@@ -10,7 +10,7 @@ import {
   useState,
 } from "react";
 
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch, setAccessTokenRefreshHandler } from "@/lib/api/client";
 
 type AdminUser = {
   id: number;
@@ -43,14 +43,14 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const [initializing, setInitializing] = useState(true);
 
   // Не допускаем параллельную ротацию refresh-токена.
-  const refreshPromiseRef = useRef<Promise<void> | null>(null);
+  const refreshPromiseRef = useRef<Promise<string | null> | null>(null);
 
-  const refreshSession = useCallback(async () => {
+  const refreshSession = useCallback(async (): Promise<string | null> => {
     if (refreshPromiseRef.current) {
       return refreshPromiseRef.current;
     }
 
-    const request = (async () => {
+    const request = (async (): Promise<string | null> => {
       try {
         const response = await apiFetch<AdminAuthResponse>(
           "/api/auth/refresh",
@@ -68,10 +68,12 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
           roleCode: response.roleCode,
           roleName: response.roleName,
         });
+        return `${response.tokenType} ${response.accessToken}`;
       } catch {
         setAccessToken(null);
         setTokenType("Bearer");
         setUser(null);
+        return null;
       } finally {
         setInitializing(false);
       }
@@ -89,7 +91,9 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    setAccessTokenRefreshHandler(refreshSession);
     void refreshSession();
+    return () => setAccessTokenRefreshHandler(null);
   }, [refreshSession]);
 
   const login = useCallback(async (username: string, password: string) => {
