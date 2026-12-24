@@ -472,7 +472,7 @@ export default function DashboardPage() {
             <ThemeToggle />
           </div>
         </header>
-        {tab !== "tilda" ? <section className="filters">
+        {tab !== "tilda" && tab !== "distance-learning" ? <section className="filters">
           <StatisticsDatePicker
             label="Дата статистики"
             selectedDate={tab === "publications" ? publicationDate : date}
@@ -535,6 +535,7 @@ export default function DashboardPage() {
             </label>
           )}
         </section> : <section className="filters"><StatisticsDatePicker label="Дата статистики" selectedDate={tildaDate} availableDates={tildaDates} onChange={setTildaDate} /></section>}
+        {tab === "distance-learning" && <section className="filters"><StatisticsDatePicker label="Дата статистики" selectedDate={distanceLearningDate} availableDates={distanceLearningDates} onChange={setDistanceLearningDate} /></section>}
         {tab === "school" && orgsError && (
           <div className="notice">
             Не удалось загрузить список образовательных организаций.
