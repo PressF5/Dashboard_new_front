@@ -265,14 +265,14 @@ export default function ImportsPage() {
             />
           </label>
 
-          <label className="file-picker">
+          <label className="file-picker" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const droppedFile = e.dataTransfer.files?.[0]; if (droppedFile && /\\.(xlsx|xls)$/i.test(droppedFile.name)) setFile(droppedFile); }}>
             <input
               type="file"
               accept=".xlsx,.xls"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
             <FileSpreadsheet size={22} />
-            <span>{file ? file.name : "Выберите файл Excel"}</span>
+            <span>{file ? file.name : "Нажмите, чтобы выбрать Excel-файл, или перетащите его сюда"}</span>
           </label>
 
           <button
@@ -310,7 +310,7 @@ export default function ImportsPage() {
             />
           </label>
 
-          <label className="file-picker">
+          <label className="file-picker" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const droppedFile = e.dataTransfer.files?.[0]; if (droppedFile && /\\.(xlsx|xls)$/i.test(droppedFile.name)) setPublicationFile(droppedFile); }}>
             <input
               type="file"
               accept=".xlsx,.xls"
@@ -320,7 +320,7 @@ export default function ImportsPage() {
             <span>
               {publicationFile
                 ? publicationFile.name
-                : "Выберите Excel публикаций"}
+                : "Нажмите, чтобы выбрать Excel-файл публикаций, или перетащите его сюда"}
             </span>
           </label>
 
