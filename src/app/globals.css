@@ -650,11 +650,16 @@ footer {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 15%, transparent);
 }
 .file-picker > svg { color: var(--success); width: 28px; height: 28px; }
-.file-picker input {
-  width: 100%;
-  max-width: 100%;
-  font-size: 12px;
-  cursor: pointer;
+.file-picker input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 .file-picker span { overflow-wrap: anywhere; }
 .table-wrap {
