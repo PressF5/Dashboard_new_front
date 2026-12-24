@@ -98,10 +98,10 @@ export default function ImportsPage() {
   }, [authorization]);
 
   useEffect(() => {
-    if (authorized && authorization) {
+    if (authorized && authorization && (canImportStatistics || canImportPublications)) {
       void loadHistory();
     }
-  }, [authorized, authorization, loadHistory]);
+  }, [authorized, authorization, canImportStatistics, canImportPublications, loadHistory]);
 
   async function upload(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -367,6 +367,7 @@ export default function ImportsPage() {
         </section>
       )}
 
+      {(canImportStatistics || canImportPublications) && (
       <section className="history-card">
         <div className="section-title">
           <div>
@@ -423,6 +424,7 @@ export default function ImportsPage() {
           </table>
         </div>
       </section>
+      )}
     </main>
   );
 }
