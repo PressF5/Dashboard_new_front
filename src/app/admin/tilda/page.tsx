@@ -85,8 +85,8 @@ export default function TildaAdminPage() {
         <label>Дата статистики<input type="date" value={snapshotDate} onChange={(event) => setSnapshotDate(event.target.value)} required/></label>
         <label className="file-picker" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const droppedFile = event.dataTransfer.files?.[0]; if (droppedFile && /\.(xlsx|xls)$/i.test(droppedFile.name)) setFile(droppedFile); }}><input type="file" accept=".xlsx,.xls" onChange={(event) => setFile(event.target.files?.[0] ?? null)} required/><FileSpreadsheet size={22}/><span>{file?.name ?? "Нажмите, чтобы выбрать Excel-файл, или перетащите его сюда"}</span></label>
         <button className="primary-button" type="submit" disabled={busy || !file || !snapshotDate}>{busy ? "Обработка…" : "Загрузить статистику"}</button>
-        {result && <div className="import-result success"><CheckCircle2 size={18}/><div><strong>{result.message}</strong><p>Файл: {result.fileName}</p><p>Дата: {result.snapshotDate} · Предметов: {result.subjectCount} · Просмотров: {result.totalViews.toLocaleString("ru-RU")}</p></div></div>}
-        {error && <div className="import-result failed"><XCircle size={18}/><span>{error}</span></div>}
+        {result && <div className="import-result success"><CheckCircle2 size={18}/><div><strong>Импорт завершён</strong><p>Файл: {result.fileName}</p><p>Дата: {result.snapshotDate} · Предметов: {result.subjectCount} · Просмотров: {result.totalViews.toLocaleString("ru-RU")}</p></div></div>}
+        {error && <div className="import-result failed"><XCircle size={18}/><div><strong>Импорт не выполнен</strong><p>{error}</p></div></div>}
       </form>
       <section className="history-card">
         <div className="section-title"><div><h2>История ваших загрузок</h2><p>В списке отображаются только файлы, загруженные этой учётной записью.</p></div></div>
