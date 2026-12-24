@@ -30,3 +30,20 @@ export function getTildaAdminUploads(authorization: string, signal?: AbortSignal
     headers: { Authorization: authorization },
   });
 }
+
+export type AdminImportHistoryRow = {
+  id: number;
+  uploaded_at: string;
+  snapshot_date: string;
+  original_filename: string | null;
+  status: "SUCCESS" | "FAILED" | "PROCESSING";
+  message: string | null;
+  import_type: "TILDA";
+};
+
+export function getTildaAdminImportHistory(authorization: string, signal?: AbortSignal) {
+  return apiFetch<AdminImportHistoryRow[]>("/api/admin/imports", {
+    signal,
+    headers: { Authorization: authorization },
+  });
+}
