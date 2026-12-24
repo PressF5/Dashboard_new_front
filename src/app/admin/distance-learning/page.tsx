@@ -93,8 +93,8 @@ export default function DistanceLearningAdminPage() {
         <div className="section-title"><div><h2>История ваших загрузок</h2><p>В списке отображаются только файлы, загруженные этой учётной записью.</p></div></div>
         {uploadsQuery.isPending ? <div className="empty-state">Загрузка истории…</div>
           : uploadsQuery.isError ? <div className="notice">Не удалось загрузить историю загрузок.</div>
-          : uploadsQuery.data?.length ? <div className="table-wrap"><table><thead><tr><th>Дата статистики</th><th>Файл</th><th>Дата загрузки</th><th>Показателей</th></tr></thead><tbody>
-            {uploadsQuery.data.map((item) => <tr key={item.snapshotDate}><td>{new Date(item.snapshotDate + "T12:00:00").toLocaleDateString("ru-RU")}</td><td>{item.fileName}</td><td>{new Date(item.uploadedAt).toLocaleString("ru-RU")}</td><td>{item.metricCount}</td></tr>)}
+          : uploadsQuery.data?.length ? <div className="table-wrap"><table><thead><tr><th>Загружено</th><th>Дата статистики</th><th>Файл</th><th>Статус</th></tr></thead><tbody>
+            {uploadsQuery.data.map((item) => <tr key={item.snapshotDate}><td>{new Date(item.uploadedAt).toLocaleString("ru-RU")}</td><td>{new Date(item.snapshotDate + "T12:00:00").toLocaleDateString("ru-RU")}</td><td>{item.fileName}</td><td><span className="status success"><CheckCircle2 size={14}/>Импорт завершён</span></td></tr>)}
           </tbody></table></div>
           : <div className="empty-state">Вы ещё не загружали файлы статистики.</div>}
       </section>
