@@ -137,6 +137,12 @@ export default function DashboardPage() {
   const tildaStatistics = tildaStatisticsQuery.data;
   const tildaMetrics = tildaStatistics?.metrics ?? [];
   const tildaMaxViews = Math.max(1, ...tildaMetrics.map((item) => item.views));
+  const distanceLearningDatesQuery = useQuery({ queryKey: ["distance-learning", "dates", user?.id ?? "public"], queryFn: ({ signal }) => getDistanceLearningDates(signal, tildaAuthorization), enabled: tab === "distance-learning" });
+  const distanceLearningDates = useMemo(() => (distanceLearningDatesQuery.data ?? []).map((item) => item.date), [distanceLearningDatesQuery.data]);
+  useEffect(() => { if (distanceLearningDates.length && !distanceLearningDates.includes(distanceLearningDate)) setDistanceLearningDate(distanceLearningDates[0]); }, [distanceLearningDates, distanceLearningDate]);
+  const distanceLearningStatisticsQuery = useQuery({ queryKey: ["distance-learning", "statistics", distanceLearningDate, user?.id ?? "public"], queryFn: ({ signal }) => getDistanceLearningStatistics(distanceLearningDate, signal, tildaAuthorization), enabled: tab === "distance-learning" && Boolean(distanceLearningDate) });
+  const distanceLearningSections = distanceLearningStatisticsQuery.data?.sections ?? [];
+  const formatDistanceLearningValue = (value: number | string | null) => value === null || value === undefined || value === "" ? "Нет данных" : Math.round(Number(value)).toLocaleString("ru-RU");
 
   // Справочники основной статистики.
   const {
